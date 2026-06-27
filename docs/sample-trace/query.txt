@@ -1,0 +1,1 @@
+Compare the top 3 Hugging Face text-generation models sorted by most likes. For each give the model name, number of likes, and number of downloads, then state which is most popular. Present the result as a markdown table.

@@ -1,0 +1,38 @@
+# ───────────── secrets (NEVER commit) ─────────────
+.env
+*.env
+!*.env.example
+
+# ───────────── python ─────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ───────────── os / editor ─────────────
+.DS_Store
+.idea/
+.vscode/
+
+# ───────────── gateway runtime (logged prompts; not source) ─────────────
+*.db
+*.db-journal
+*.sqlite
+
+# ───────────── agent runtime state ─────────────
+# All generated state (FAISS index, memory blob, artifacts, per-run sessions,
+# live logs) is runtime, not source — ignored. A curated sample replay + raw
+# trace are committed under docs/ instead (see docs/sample-replay.html).
+# (S9SharedCode/code/.gitignore already ignores state/ for that subtree.)
+state/
+S9SharedCode/code/state/
+
+# transient live-preview frames (regenerated each run)
+_live.png
+_live.json
+*.png.tmp
+*.tmp
