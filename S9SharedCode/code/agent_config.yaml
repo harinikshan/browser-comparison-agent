@@ -99,3 +99,19 @@ browser:
     chosen layer surfaced as output.path. Use when Researcher's
     fetch_url is insufficient: JavaScript-rendered content, interactive
     widgets, multi-page workflows.
+
+computer:
+  prompt: prompts/computer.md
+  # Session 10: like Browser, the Computer-Use skill does not go through the
+  # standard LLM-call dispatch. It owns its own cascade over the macOS desktop
+  # (extract -> deterministic -> a11y -> page -> vision) on top of the
+  # cua-driver daemon, and routes each layer's gateway call internally.
+  temperature: 0.0
+  max_tokens: 1024
+  description: |
+    Drives real macOS apps through a five-layer cascade on the cua-driver
+    substrate (extract, deterministic hotkeys, a11y AX tree + text LLM,
+    Electron page/CDP, vision set-of-marks). Inputs in metadata: task, app,
+    bundle_id, goal, optional force_path and electron_debugging_port. Returns
+    ComputerOutput with the chosen layer in output.path and the recorded
+    trajectory directory. Records every run via cua-driver start_recording.

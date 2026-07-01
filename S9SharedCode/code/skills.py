@@ -316,6 +316,28 @@ async def run_skill(skill: Skill, node_id: str, graph_nodes,
             result.elapsed_s = time.time() - started
         return result, rendered
 
+    if skill.name == "computer":
+        # Session 10: same shape as the browser branch. The Computer-Use skill
+        # owns its own desktop cascade (extract → deterministic → a11y → page →
+        # vision) on the cua-driver substrate and never touches the LLM
+        # tool/text channel — so we bypass render_prompt / gateway-chat dispatch
+        # and hand off to ComputerSkill.run(NodeSpec).
+        node_dict = graph_nodes[node_id]
+        node_spec = NodeSpec(
+            skill="computer",
+            inputs=node_dict.get("inputs") or [],
+            metadata=node_dict.get("metadata") or {},
+        )
+        from computer.skill import ComputerSkill
+        sk = ComputerSkill(
+            artifacts_root=str(ROOT / "state" / "sessions" / session_id / "computer"),
+            session=session_id,
+        )
+        result = await sk.run(node_spec)
+        if not result.elapsed_s:
+            result.elapsed_s = time.time() - started
+        return result, rendered
+
     tools = tool_payload(skill.tools_allowed)
     if tools:
         # Multi-turn tool-use loop. mcp_runner opens one MCP stdio session

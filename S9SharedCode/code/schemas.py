@@ -118,6 +118,7 @@ ErrorCode = Literal[
     "interaction_failed",    # could not complete the goal within turn cap
     "timeout",               # wall-clock cap hit
     "vlm_unavailable",       # all vision providers refused or 503'd
+    "precondition_blocked",  # Session 10: TCC/portal/UAC ungranted, empty AX tree
 ]
 
 
@@ -154,6 +155,27 @@ class BrowserOutput(BaseModel):
     content: str | None = None
     actions: list[dict] = Field(default_factory=list)
     final_url: str | None = None
+
+
+class ComputerOutput(BaseModel):
+    """Session 10: typed payload the Computer-Use skill writes into
+    AgentResult.output. Mirrors BrowserOutput. `path` is the cascade layer the
+    skill actually used; `layers_tried` records the ladder for replay/README;
+    `trajectory_dir` is the cua-driver recording submitted as evidence.
+    """
+
+    task: str
+    app: str
+    goal: str
+    path: Literal["extract", "deterministic", "a11y", "page", "vision"]
+    turns: int = 0
+    success: bool = False
+    verified: bool = False
+    result: str | None = None
+    actions: list[dict] = Field(default_factory=list)
+    layers_tried: list[str] = Field(default_factory=list)
+    trajectory_dir: str = ""
+    vision_calls: int = 0
 
 
 class NodeState(BaseModel):

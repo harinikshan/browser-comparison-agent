@@ -104,24 +104,31 @@ def _fetch_cost(session_id: str) -> dict | None:
 
 
 def _browser_artifacts(sdir: Path) -> list[dict]:
-    """Collect per-turn artifacts: [{turn, layer, raw, marked, legend}]."""
-    bdir = sdir / "browser"
-    if not bdir.exists():
-        return []
+    """Collect per-turn artifacts: [{turn, layer, raw, marked, legend}].
+
+    Session 10: also walks `computer/` so desktop runs render the same way as
+    browser runs (same `turn_NN_(raw|marked|legend)` file convention). The
+    cua-driver trajectory folders (`turn-00001/`) use a different naming and are
+    intentionally skipped here — they are the raw evidence, not the replay view.
+    """
     turns: dict[tuple, dict] = {}
-    for png in sorted(bdir.rglob("turn_*")):
-        m = re.match(r"turn_(\d+)_(raw|marked|legend)", png.name)
-        if not m:
+    for sub in ("browser", "computer"):
+        bdir = sdir / sub
+        if not bdir.exists():
             continue
-        turn = int(m.group(1))
-        kind = m.group(2)
-        layer = png.parent.name           # 'a11y' | 'vision'
-        key = (layer, turn)
-        rec = turns.setdefault(key, {"turn": turn, "layer": layer})
-        if kind in ("raw", "marked"):
-            rec[kind] = png
-        else:
-            rec["legend"] = png
+        for png in sorted(bdir.rglob("turn_*")):
+            m = re.match(r"turn_(\d+)_(raw|marked|legend)", png.name)
+            if not m:
+                continue
+            turn = int(m.group(1))
+            kind = m.group(2)
+            layer = png.parent.name       # 'a11y'|'vision'|'deterministic'|'page'
+            key = (layer, turn)
+            rec = turns.setdefault(key, {"turn": turn, "layer": layer})
+            if kind in ("raw", "marked"):
+                rec[kind] = png
+            else:
+                rec["legend"] = png
     return [turns[k] for k in sorted(turns)]
 
 
@@ -261,7 +268,7 @@ def _render_dag(graph: dict) -> str:
         color = STATUS_COLOR.get(status, "#5566aa")
         path = ""
         res = n.get("result")
-        if isinstance(res, dict) and res.get("agent_name") == "browser":
+        if isinstance(res, dict) and res.get("agent_name") in ("browser", "computer"):
             path = (res.get("output") or {}).get("path", "")
         svg.append(
             f"<g><rect x='{x}' y='{y}' width='{BW}' height='{BH}' rx='9' "
